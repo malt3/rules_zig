@@ -22,6 +22,7 @@ bzl_library(
         "//zig/private/common:data",
         "//zig/private/common:escape_label",
         "//zig/private/common:filetypes",
+        "//zig/private/common:runfiles_group",
         "//zig/private/providers:zig_module_info",
         "@rules_cc//cc/common:cc_info",
     ],
@@ -36,6 +37,7 @@ bzl_library(
         "//zig/private/common:data",
         "//zig/private/common:exec_groups",
         "//zig/private/common:filetypes",
+        "//zig/private/common:runfiles_group",
         "//zig/private/common:translate_c",
         "//zig/private/providers:zig_module_info",
         "@apple_support//lib:apple_support",
@@ -69,6 +71,7 @@ bzl_library(
     visibility = ["//zig:__subpackages__"],
     deps = [
         ":settings",
+        "//zig/private/common:runfiles_group",
         "@bazel_skylib//lib:paths",
         "@rules_cc//cc/common:cc_info",
     ],

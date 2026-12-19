@@ -9,6 +9,7 @@ load(
 load("//zig/private/common:data.bzl", "zig_collect_data", "zig_create_runfiles")
 load("//zig/private/common:escape_label.bzl", "escape_label")
 load("//zig/private/common:filetypes.bzl", "ZIG_SOURCE_EXTENSIONS")
+load("//zig/private/common:runfiles_group.bzl", "zig_runfiles_attrs")
 load(
     "//zig/private/providers:zig_module_info.bzl",
     "ZigModuleInfo",
@@ -43,7 +44,7 @@ zig_library(
 ```
 """
 
-ATTRS = {
+ATTRS = zig_runfiles_attrs("data", "deps") | {
     "main": attr.label(
         allow_single_file = ZIG_SOURCE_EXTENSIONS,
         doc = "The main source file.",
