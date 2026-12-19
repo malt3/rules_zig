@@ -15,6 +15,7 @@ load(
     "zig_exec_group_toolchain",
 )
 load("//zig/private/common:location_expansion.bzl", "location_expansion")
+load("//zig/private/common:runfiles_group.bzl", "zig_runfiles_attrs")
 load("//zig/private/common:translate_c.bzl", "zig_translate_c")
 load("//zig/private/common:zig_cache.bzl", "zig_cache_output")
 load("//zig/private/common:zig_lib_dir.bzl", "zig_lib_dir")
@@ -45,7 +46,7 @@ zig_c_library(
 ```
 """
 
-ATTRS = {
+ATTRS = zig_runfiles_attrs("data", "cdeps") | {
     "import_name": attr.string(
         doc = "The import name of the module.",
         mandatory = False,

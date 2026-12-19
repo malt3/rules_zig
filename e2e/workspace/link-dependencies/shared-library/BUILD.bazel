@@ -1,6 +1,7 @@
 load("@bazel_skylib//rules:build_test.bzl", "build_test")
 load("@bazel_skylib//rules:diff_test.bzl", "diff_test")
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("@rules_runfiles_group//runfiles_group:runfiles_group_analysis_test.bzl", "runfiles_group_analysis_test")
 load("@rules_zig//zig:defs.bzl", "zig_binary", "zig_static_library", "zig_test")
 
 cc_binary(
@@ -69,4 +70,16 @@ diff_test(
     size = "small",
     file1 = ":output.expected",
     file2 = ":output.actual",
+)
+
+runfiles_group_analysis_test(
+    name = "runfiles_test",
+    size = "small",
+    binaries = [
+        ":binary",
+        ":library",
+        ":test",
+    ],
+    overlapping_group_behavior = "error",
+    require_describer = True,
 )

@@ -3,6 +3,7 @@
 load("@bazel_skylib//lib:paths.bzl", "paths")
 load("@rules_cc//cc/common:cc_info.bzl", "CcInfo")
 load("//zig/private:settings.bzl", "MODE_VALUES", "THREADED_VALUES")
+load("//zig/private/common:runfiles_group.bzl", "ZigRuntimeInfo", "zig_runfiles_attrs")
 
 DOC = """\
 Transitions a target and its dependencies to a different configuration.
@@ -324,6 +325,7 @@ Use this at your own risk of hitting undefined behaviors.
 _FORWARD_PROVIDERS = [
     CcInfo,
     OutputGroupInfo,
+    ZigRuntimeInfo,
 ]
 
 def _make_zig_configure_rule(*, executable, test):
@@ -346,6 +348,16 @@ def _make_zig_configure_rule(*, executable, test):
                 providers.append(actual[provider])
 
         if executable:
+            # A foreign executable has no Zig link owner. Keep its label
+            # through nested wrappers so the launcher symlinks can share
+            # the payload in the dependency's group.
+            if ZigRuntimeInfo not in actual:
+                providers.append(ZigRuntimeInfo(
+                    owner = actual.label,
+                    is_shared_library = False,
+                    libraries = depset(),
+                ))
+
             # Executable rules must create the returned executable artifact
             # themselves. This is required so that Bazel can create the
             # corresponding runfiles tree or manifest next to the produced
@@ -385,7 +397,7 @@ def _make_zig_configure_rule(*, executable, test):
 
     return rule(
         _zig_configure_impl,
-        attrs = _make_attrs(executable = executable),
+        attrs = _make_attrs(executable = executable) | zig_runfiles_attrs("actual"),
         doc = DOC + example,
         executable = executable,
         test = test,
