@@ -32,6 +32,7 @@ load(
 )
 load("//zig/private/common:linker_script.bzl", "zig_linker_script")
 load("//zig/private/common:location_expansion.bzl", "location_expansion")
+load("//zig/private/common:runfiles_group.bzl", "ZigRuntimeInfo", "zig_runfiles_attrs")
 load("//zig/private/common:semver.bzl", "semver")
 load("//zig/private/common:thin_lto.bzl", "zig_thin_lto_prelink", "zig_thin_lto_validate")
 load("//zig/private/common:translate_c.bzl", "zig_translate_c")
@@ -55,7 +56,7 @@ load(
     "zig_toolchain_lib_dir",
 )
 
-ATTRS = {
+ATTRS = zig_runfiles_attrs("data", "deps") | {
     "_compiler_rt_src": attr.label(
         default = Label("//zig/private:compiler_rt_root.zig"),
         allow_single_file = True,
@@ -1011,9 +1012,13 @@ def zig_build_impl(ctx, *, kind):
 
     # Publish the target's outputs, runfiles, and providers.
     if root_module.cc_info:
-        transitive_data.append(depset(cc_helper.get_dynamic_libraries_for_runtime(root_module.cc_info.linking_context, True)))
+        runtime_libraries = depset(cc_helper.get_dynamic_libraries_for_runtime(root_module.cc_info.linking_context, True))
+        transitive_data.append(runtime_libraries)
+    else:
+        runtime_libraries = depset()
 
     providers.extend([
+        ZigRuntimeInfo(libraries = depset(direct_data, transitive = [runtime_libraries])),
         DefaultInfo(
             executable = bin_output if bin_output_is_executable else None,
             files = depset(outputs),

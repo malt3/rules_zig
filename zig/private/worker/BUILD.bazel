@@ -70,4 +70,5 @@ bzl_library(
     name = "non_incremental_binary",
     srcs = ["non_incremental_binary.bzl"],
     visibility = ["//zig:__subpackages__"],
+    deps = ["//zig/private/common:runfiles_group"],
 )

@@ -1,5 +1,7 @@
 """Build the worker through ordinary Zig rules without a worker dependency."""
 
+load("//zig/private/common:runfiles_group.bzl", "zig_runfiles_attrs")
+
 def _disable_workers_impl(_, __):
     return {
         "//zig/settings:incremental": False,
@@ -35,7 +37,7 @@ non_incremental_binary = rule(
     implementation = _non_incremental_binary_impl,
     executable = True,
     cfg = _disable_workers,
-    attrs = {
+    attrs = zig_runfiles_attrs("actual") | {
         "actual": attr.label(mandatory = True, executable = True, cfg = "target"),
         "_allowlist_function_transition": attr.label(
             default = "@bazel_tools//tools/allowlists/function_transition_allowlist",

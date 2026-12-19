@@ -1,4 +1,17 @@
 load("@bazel_skylib//:bzl_library.bzl", "bzl_library")
+load(":runfiles_group.bzl", "zig_runfiles_describer")
+
+zig_runfiles_describer(
+    name = "runfiles_describer",
+    visibility = ["//visibility:public"],
+)
+
+bzl_library(
+    name = "runfiles_group",
+    srcs = ["runfiles_group.bzl"],
+    visibility = ["//zig:__subpackages__"],
+    deps = ["@rules_runfiles_group//runfiles_group:describe"],
+)
 
 exports_files(["bazel_builtin.zig.tpl"])
 
@@ -34,6 +47,7 @@ bzl_library(
         ":filetypes",
         ":linker_script",
         ":location_expansion",
+        ":runfiles_group",
         ":semver",
         ":thin_lto",
         ":translate_c",
@@ -219,6 +233,7 @@ filegroup(
         ":filetypes.bzl",
         ":linker_script.bzl",
         ":location_expansion.bzl",
+        ":runfiles_group.bzl",
         ":semver.bzl",
         ":thin_lto.bzl",
         ":translate_c.bzl",
