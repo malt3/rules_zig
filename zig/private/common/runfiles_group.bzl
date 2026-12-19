@@ -55,16 +55,18 @@ def _describe_runfiles(target, ctx):
             merge_affinity = "rules_zig",
         ))
 
-    native = []
+    native = {}
     if ZigRuntimeInfo in target and target[ZigRuntimeInfo].owner == ctx.label and target[ZigRuntimeInfo].libraries:
         # CcInfo may select a solib already present in default_runfiles.
         # Only inspect the closure when linking dynamic libraries under the aspect.
         inherited = [dep[DefaultInfo].default_runfiles.files for dep in ctx.rule.attr.deps + ctx.rule.attr.data]
         inherited.extend([dep[DefaultInfo].files for dep in ctx.rule.attr.data])
         seen = {f: True for f in depset(transitive = inherited).to_list()}
-        libraries = [f for f in target[ZigRuntimeInfo].libraries.to_list() if f not in seen]
-        if libraries:
-            native.append(depset(libraries))
+        for library in target[ZigRuntimeInfo].libraries.to_list():
+            if library not in seen:
+                # Use the artifact owner, even for libraries arriving through
+                # a transitive CcInfo. Only ownerless artifacts lack a label.
+                native.setdefault(library.owner or "rules_zig#native", []).append(library)
 
     if "data" in attrs:
         for dep in ctx.rule.attr.data:
@@ -75,14 +77,14 @@ def _describe_runfiles(target, ctx):
             # Bazel may also expose a shared object through a solib symlink.
             # Preserve both paths in one group so they can share the bytes.
             if ZigRuntimeInfo in dep and dep[ZigRuntimeInfo].is_shared_library:
-                native.append(outputs)
+                native.setdefault(dep[ZigRuntimeInfo].owner, []).extend(outputs.to_list())
             else:
                 add.append(describe.entry(name = dep.label, content = outputs))
 
-    if native:
+    for owner, libraries in native.items():
         add.append(describe.entry(
-            name = "rules_zig#native",
-            content = depset(transitive = native),
+            name = owner,
+            content = depset(libraries),
             rank = describe.RANK_SHARED_DEPS,
             merge_affinity = "rules_zig",
         ))

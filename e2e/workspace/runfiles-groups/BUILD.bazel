@@ -106,7 +106,7 @@ runfiles_group_analysis_test(
     ],
     expected_executable_group = "@@//runfiles-groups:app",
     expected_group_names = [
-        "rules_zig#native",
+        "@@//runfiles-groups:shared",
         "@@//runfiles-groups:described_data",
         "@@//runfiles-groups:described_dep",
         "@@//runfiles-groups:opaque_data",
@@ -146,7 +146,7 @@ runfiles_group_analysis_test(
     size = "small",
     binaries = [":native"],
     expected_group_names = [
-        "rules_zig#native",
+        "@@//runfiles-groups:shared",
         "@@//runfiles-groups:native",
     ],
     overlapping_group_behavior = "error",
@@ -161,14 +161,25 @@ zig_shared_library(
     main = "main.zig",
 )
 
+# Link two independent libraries and ship their original outputs as data.
+# Each solib symlink must stay with its own library, including through an alias.
+alias(
+    name = "plugin_alias",
+    actual = ":plugin",
+)
+
 zig_binary(
     name = "dual",
     data = [
         "weights.txt",
-        ":plugin",
+        ":plugin_alias",
+        ":shared",
     ],
     main = "main.zig",
-    deps = [":plugin"],
+    deps = [
+        ":plugin",
+        ":shared",
+    ],
 )
 
 zig_binary(
@@ -186,7 +197,8 @@ runfiles_group_analysis_test(
     size = "small",
     binaries = [":dual"],
     expected_group_names = [
-        "rules_zig#native",
+        "@@//runfiles-groups:plugin",
+        "@@//runfiles-groups:shared",
         "@@//runfiles-groups:weights.txt",
         "@@//runfiles-groups:dual",
     ],
