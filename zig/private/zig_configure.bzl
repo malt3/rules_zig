@@ -3,6 +3,7 @@
 load("@bazel_skylib//lib:paths.bzl", "paths")
 load("@rules_cc//cc/common:cc_info.bzl", "CcInfo")
 load("//zig/private:settings.bzl", "MODE_VALUES", "THREADED_VALUES")
+load("//zig/private/common:runfiles_group.bzl", "ZigRuntimeInfo", "zig_runfiles_attrs")
 
 DOC = """\
 Transitions a target and its dependencies to a different configuration.
@@ -324,6 +325,7 @@ Use this at your own risk of hitting undefined behaviors.
 _FORWARD_PROVIDERS = [
     CcInfo,
     OutputGroupInfo,
+    ZigRuntimeInfo,
 ]
 
 def _make_zig_configure_rule(*, executable, test):
@@ -385,7 +387,7 @@ def _make_zig_configure_rule(*, executable, test):
 
     return rule(
         _zig_configure_impl,
-        attrs = _make_attrs(executable = executable),
+        attrs = _make_attrs(executable = executable) | zig_runfiles_attrs("actual"),
         doc = DOC + example,
         executable = executable,
         test = test,
